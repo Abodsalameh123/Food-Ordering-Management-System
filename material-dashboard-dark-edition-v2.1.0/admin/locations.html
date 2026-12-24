@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>المواقع | I Burger App</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="assets/app.css" rel="stylesheet">
+</head>
+<body>
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" href="users.html"><span class="brand-mark">IB</span><span>I Burger App<small>لوحة الإدارة</small></span></a>
+        <div class="nav-caption">القائمة الرئيسية</div>
+        <nav class="side-nav" aria-label="القائمة الرئيسية">
+            <a href="users.html"><i class="bi bi-people"></i> users</a>
+            <a href="snacks.html"><i class="bi bi-egg-fried"></i> snakes</a>
+            <a href="burger.html"><i class="bi bi-burger"></i> burger</a>
+            <a href="orders.html"><i class="bi bi-receipt"></i> orders</a>
+            <a href="locations.html" class="active"><i class="bi bi-geo-alt"></i> locations</a>
+        </nav>
+        <div class="sidebar-note"><i class="bi bi-shield-check"></i><span>لوحة إدارة I Burger</span></div>
+    </aside>
+
+    <main class="main-content">
+        <header class="page-header">
+            <button class="menu-toggle" id="sidebarToggle" type="button" aria-label="فتح القائمة"><i class="bi bi-list"></i></button>
+            <div>
+                <span class="eyebrow">إدارة الفروع</span>
+                <h1>المواقع</h1>
+                <p>إدارة صور الفروع وعناوينها وأرقام التواصل.</p>
+            </div>
+            <button class="btn btn-orange" type="button" data-bs-toggle="modal" data-bs-target="#addLocationModal">
+                <i class="bi bi-plus-lg"></i> إضافة موقع
+            </button>
+        </header>
+
+        <div id="pageAlert" class="alert d-none" role="alert"></div>
+        <section class="summary-card">
+            <div class="summary-icon"><i class="bi bi-geo-alt"></i></div>
+            <div><span>إجمالي المواقع</span><strong id="locationCount">0</strong></div>
+            <span class="summary-hint">الصور تحفظ في مجلد uploads</span>
+        </section>
+
+        <section class="content-card">
+            <div class="table-toolbar">
+                <div><h2>قائمة المواقع</h2><p>صور الفروع وبيانات التواصل.</p></div>
+                <label class="search-box"><i class="bi bi-search"></i><input id="searchInput" type="search" placeholder="ابحث عن موقع..." aria-label="البحث"></label>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead><tr><th>ID</th><th>الصورة</th><th>العنوان</th><th>رقم الهاتف</th><th>الإجراءات</th></tr></thead>
+                    <tbody id="locationTable">
+                        <tr><td class="empty-state" colspan="5">جارٍ تحميل المواقع...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <div class="modal fade" id="addLocationModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form id="addLocationForm">
+                    <div class="modal-header">
+                        <h2 class="modal-title">إضافة موقع</h2>
+                        <button type="button" class="btn-close ms-0 me-auto" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3"><label class="form-label" for="addLocationImage">صورة الموقع</label><input class="form-control" id="addLocationImage" name="image" type="file" accept="image/jpeg,image/png,image/webp" required><div class="form-hint">JPG أو PNG أو WEBP، بحد أقصى 5 ميغابايت.</div></div>
+                        <div class="mb-3"><label class="form-label" for="addLocationTitle">العنوان</label><input class="form-control" id="addLocationTitle" name="title" required></div>
+                        <div><label class="form-label" for="addLocationPhone">رقم الهاتف</label><input class="form-control" id="addLocationPhone" name="phone_number" type="tel" required></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">إلغاء</button>
+                        <button type="submit" class="btn btn-orange" id="addLocationSubmit">حفظ الموقع</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="editLocationModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form id="editLocationForm">
+                    <div class="modal-header">
+                        <h2 class="modal-title">تعديل الموقع</h2>
+                        <button type="button" class="btn-close ms-0 me-auto" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" id="editLocationId">
+                        <div class="mb-3"><img id="editLocationPreview" class="location-thumb d-none" alt="صورة الموقع الحالي"></div>
+                        <div class="mb-3"><label class="form-label" for="editLocationImage">تغيير الصورة (اختياري)</label><input class="form-control" id="editLocationImage" name="image" type="file" accept="image/jpeg,image/png,image/webp"><div class="form-hint">اتركه فارغًا للاحتفاظ بالصورة الحالية. الحد الأقصى 5 ميغابايت.</div></div>
+                        <div class="mb-3"><label class="form-label" for="editLocationTitle">العنوان</label><input class="form-control" id="editLocationTitle" name="title" required></div>
+                        <div><label class="form-label" for="editLocationPhone">رقم الهاتف</label><input class="form-control" id="editLocationPhone" name="phone_number" type="tel" required></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">إلغاء</button>
+                        <button type="submit" class="btn btn-orange" id="editLocationSubmit">حفظ التعديلات</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="toast-container position-fixed bottom-0 start-0 p-3"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        const locationApi = "http://localhost:8000/locations";
+        const locationTable = document.getElementById("locationTable");
+        const pageAlert = document.getElementById("pageAlert");
+        let locations = [];
+
+        function escapeHtml(value) {
+            return String(value ?? "").replace(/[&<>"']/g, character => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[character]);
+        }
+
+        function showError(message) {
+            pageAlert.textContent = message;
+            pageAlert.className = "alert alert-danger";
+        }
+
+        function imageUrl(path) {
+            if (!path) return "";
+            return new URL(`../${String(path).replace(/^\/+/, "")}`, window.location.href).href;
+        }
+
+        function renderLocations() {
+            const query = document.getElementById("searchInput").value.trim().toLowerCase();
+            const visible = locations.filter(location =>
+                [location.id, location.title, location.phone_number]
+                    .some(value => String(value ?? "").toLowerCase().includes(query))
+            );
+            document.getElementById("locationCount").textContent = String(locations.length);
+
+            if (!visible.length) {
+                locationTable.innerHTML = `<tr><td class="empty-state" colspan="5">${query ? "لا توجد نتائج مطابقة." : "لا توجد مواقع بعد."}</td></tr>`;
+                return;
+            }
+
+            locationTable.innerHTML = visible.map(location => `
+                <tr>
+                    <td>${escapeHtml(location.id)}</td>
+                    <td><img class="location-thumb" src="${escapeHtml(imageUrl(location.image))}" alt="${escapeHtml(location.title)}" loading="lazy"></td>
+                    <td>${escapeHtml(location.title)}</td>
+                    <td>${escapeHtml(location.phone_number)}</td>
+                    <td><div class="row-actions">
+                        <button type="button" class="btn-icon" onclick="editLocation(${Number(location.id)})">تعديل</button>
+                        <button type="button" class="btn-icon delete" onclick="deleteLocation(${Number(location.id)})">حذف</button>
+                    </div></td>
+                </tr>`).join("");
+        }
+
+        async function loadLocations() {
+            try {
+                const response = await fetch(`${locationApi}/`, { headers: { Accept: "application/json" } });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+                if (!Array.isArray(data)) throw new Error("استجابة المواقع من الـ API غير صحيحة.");
+                locations = data;
+                renderLocations();
+            } catch (error) {
+                showError(error.message || "تعذر تحميل المواقع من الـ API.");
+            }
+        }
+
+        function validateImage(form) {
+            const fileInput = form.querySelector('input[type="file"]');
+            const file = fileInput.files[0];
+            if (!file) return true;
+            if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+                Swal.fire({ title: "صورة غير مدعومة", text: "اختر صورة JPG أو PNG أو WEBP.", icon: "error" });
+                return false;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                Swal.fire({ title: "حجم الصورة كبير", text: "الحد الأقصى لحجم الصورة هو 5 ميغابايت.", icon: "error" });
+                return false;
+            }
+            return true;
+        }
+
+        async function saveLocation(event, isEdit) {
+            event.preventDefault();
+            const form = event.currentTarget;
+            if (!form.reportValidity() || !validateImage(form)) return;
+
+            const id = isEdit ? document.getElementById("editLocationId").value : "";
+            const formData = new FormData(form);
+            if (isEdit) formData.append("_method", "PUT");
+
+            const submitButton = document.getElementById(isEdit ? "editLocationSubmit" : "addLocationSubmit");
+            submitButton.disabled = true;
+            try {
+                const response = await fetch(isEdit ? `${locationApi}/${encodeURIComponent(id)}` : `${locationApi}/`, {
+                    method: "POST",
+                    body: formData,
+                    headers: { Accept: "application/json" }
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || data.message || `HTTP ${response.status}`);
+
+                bootstrap.Modal.getInstance(document.getElementById(isEdit ? "editLocationModal" : "addLocationModal")).hide();
+                form.reset();
+                await Swal.fire({
+                    title: isEdit ? "تم التعديل" : "تمت الإضافة",
+                    text: isEdit ? "تم تحديث بيانات الموقع." : "تمت إضافة الموقع بنجاح.",
+                    icon: "success",
+                    confirmButtonText: "حسنًا"
+                });
+                await loadLocations();
+            } catch (error) {
+                Swal.fire({ title: "تعذر الحفظ", text: error.message, icon: "error" });
+            } finally {
+                submitButton.disabled = false;
+            }
+        }
+
+        window.editLocation = async function (id) {
+            try {
+                const response = await fetch(`${locationApi}/${encodeURIComponent(id)}`, { headers: { Accept: "application/json" } });
+                const location = await response.json();
+                if (!response.ok) throw new Error(location.error || `HTTP ${response.status}`);
+
+                document.getElementById("editLocationId").value = location.id;
+                document.getElementById("editLocationTitle").value = location.title || "";
+                document.getElementById("editLocationPhone").value = location.phone_number || "";
+                const preview = document.getElementById("editLocationPreview");
+                preview.src = imageUrl(location.image);
+                preview.classList.toggle("d-none", !location.image);
+                bootstrap.Modal.getOrCreateInstance(document.getElementById("editLocationModal")).show();
+            } catch (error) {
+                Swal.fire({ title: "تعذر تحميل الموقع", text: error.message, icon: "error" });
+            }
+        };
+
+        window.deleteLocation = async function (id) {
+            const location = locations.find(item => Number(item.id) === Number(id));
+            const confirmation = await Swal.fire({
+                title: "تأكيد الحذف",
+                text: `هل تريد حذف موقع ${location?.title || ""}؟`,
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "نعم، احذف",
+                cancelButtonText: "إلغاء"
+            });
+            if (!confirmation.isConfirmed) return;
+
+            try {
+                const response = await fetch(`${locationApi}/${encodeURIComponent(id)}`, {
+                    method: "DELETE",
+                    headers: { Accept: "application/json" }
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || data.message || `HTTP ${response.status}`);
+                await Swal.fire({ title: "تم الحذف", text: "تم حذف الموقع بنجاح.", icon: "success" });
+                await loadLocations();
+            } catch (error) {
+                Swal.fire({ title: "تعذر الحذف", text: error.message, icon: "error" });
+            }
+        };
+
+        document.getElementById("addLocationForm").addEventListener("submit", event => saveLocation(event, false));
+        document.getElementById("editLocationForm").addEventListener("submit", event => saveLocation(event, true));
+        document.getElementById("searchInput").addEventListener("input", renderLocations);
+        document.getElementById("sidebarToggle").addEventListener("click", () => {
+            document.getElementById("sidebar").classList.toggle("is-open");
+        });
+        loadLocations();
+    </script>
+</body>
+</html>

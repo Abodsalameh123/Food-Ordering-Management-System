@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>البرغر | I Burger App</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="assets/app.css" rel="stylesheet">
+</head>
+<body>
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" href="users.html"><span class="brand-mark">IB</span><span>I Burger App<small>لوحة الإدارة</small></span></a>
+        <div class="nav-caption">القائمة الرئيسية</div>
+        <nav class="side-nav" aria-label="القائمة الرئيسية">
+            <a href="users.html"><i class="bi bi-people"></i> المستخدمون</a>
+            <a href="snacks.html"><i class="bi bi-egg-fried"></i> السناكات</a>
+            <a href="burger.html" class="active"><i class="bi bi-burger"></i> البرغر</a>
+            <a href="orders.html"><i class="bi bi-receipt"></i> الطلبات</a>
+            <a href="locations.html"><i class="bi bi-geo-alt"></i> المواقع</a>
+        </nav>
+        <div class="sidebar-note"><i class="bi bi-shield-check"></i><span>لوحة إدارة I Burger</span></div>
+    </aside>
+
+    <main class="main-content">
+        <header class="page-header">
+            <button class="menu-toggle" id="sidebarToggle" type="button" aria-label="فتح القائمة"><i class="bi bi-list"></i></button>
+            <div>
+                <span class="eyebrow">إدارة القائمة</span>
+                <h1>البرغر</h1>
+                <p>إدارة أنواع البرغر وأسعار الوجبة والسندويشة.</p>
+            </div>
+            <button class="btn btn-orange" type="button" data-bs-toggle="modal" data-bs-target="#addBurgerModal">
+                <i class="bi bi-plus-lg"></i> إضافة برغر
+            </button>
+        </header>
+
+        <div id="pageAlert" class="alert d-none" role="alert"></div>
+        <section class="summary-card">
+            <div class="summary-icon"><i class="bi bi-burger"></i></div>
+            <div><span>إجمالي أنواع البرغر</span><strong id="burgerCount">0</strong></div>
+            <span class="summary-hint">الأسعار بالدينار الأردني (JD)</span>
+        </section>
+
+        <section class="content-card">
+            <div class="table-toolbar">
+                <div><h2>قائمة البرغر</h2><p>الأسعار المعروضة بالدينار الأردني.</p></div>
+                <label class="search-box"><i class="bi bi-search"></i><input id="searchInput" type="search" placeholder="ابحث عن برغر..." aria-label="البحث"></label>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr><th>ID</th><th>اسم البرغر</th><th>سعر الوجبة</th><th>سعر السندويشة</th><th>الإجراءات</th></tr>
+                    </thead>
+                    <tbody id="burgerTable">
+                        <tr><td class="empty-state" colspan="5">جارٍ تحميل البرغر...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <div class="modal fade" id="addBurgerModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form id="addBurgerForm">
+                    <div class="modal-header">
+                        <h2 class="modal-title">إضافة برغر</h2>
+                        <button type="button" class="btn-close ms-0 me-auto" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3"><label class="form-label" for="addBurgerName">اسم البرغر</label><input class="form-control" id="addBurgerName" required></div>
+                        <div class="mb-3"><label class="form-label" for="addBurgerMealPrice">سعر الوجبة (JD)</label><input class="form-control" id="addBurgerMealPrice" type="number" min="0" step="0.01" required></div>
+                        <div><label class="form-label" for="addBurgerSandwichPrice">سعر السندويشة (JD)</label><input class="form-control" id="addBurgerSandwichPrice" type="number" min="0" step="0.01" required></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">إلغاء</button>
+                        <button type="submit" class="btn btn-orange" id="addBurgerSubmit">حفظ البرغر</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="editBurgerModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form id="editBurgerForm">
+                    <div class="modal-header">
+                        <h2 class="modal-title">تعديل البرغر</h2>
+                        <button type="button" class="btn-close ms-0 me-auto" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" id="editBurgerId">
+                        <div class="mb-3"><label class="form-label" for="editBurgerName">اسم البرغر</label><input class="form-control" id="editBurgerName" required></div>
+                        <div class="mb-3"><label class="form-label" for="editBurgerMealPrice">سعر الوجبة (JD)</label><input class="form-control" id="editBurgerMealPrice" type="number" min="0" step="0.01" required></div>
+                        <div><label class="form-label" for="editBurgerSandwichPrice">سعر السندويشة (JD)</label><input class="form-control" id="editBurgerSandwichPrice" type="number" min="0" step="0.01" required></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">إلغاء</button>
+                        <button type="submit" class="btn btn-orange" id="editBurgerSubmit">حفظ التعديلات</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="toast-container position-fixed bottom-0 start-0 p-3"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        const burgerApi = "http://localhost:8000/burgers";
+        const burgerRows = document.getElementById("burgerTable");
+        const alertBox = document.getElementById("pageAlert");
+        let burgers = [];
+
+        function escapeHtml(value) {
+            return String(value ?? "").replace(/[&<>"']/g, character => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[character]);
+        }
+
+        function showPageError(message) {
+            alertBox.textContent = message;
+            alertBox.className = "alert alert-danger";
+        }
+
+        function renderBurgers() {
+            const query = document.getElementById("searchInput").value.trim().toLowerCase();
+            const visible = burgers.filter(burger =>
+                [burger.id, burger.burger_name, burger.burger_meal_price, burger.burger_sandwich_price]
+                    .some(value => String(value ?? "").toLowerCase().includes(query))
+            );
+            document.getElementById("burgerCount").textContent = String(burgers.length);
+
+            if (!visible.length) {
+                burgerRows.innerHTML = `<tr><td class="empty-state" colspan="5">${query ? "لا توجد نتائج مطابقة." : "لا يوجد برغر بعد."}</td></tr>`;
+                return;
+            }
+
+            burgerRows.innerHTML = visible.map(burger => `
+                <tr>
+                    <td>${escapeHtml(burger.id)}</td>
+                    <td>${escapeHtml(burger.burger_name)}</td>
+                    <td>${escapeHtml(burger.burger_meal_price)} JD</td>
+                    <td>${escapeHtml(burger.burger_sandwich_price)} JD</td>
+                    <td><div class="row-actions">
+                        <button type="button" class="btn-icon" onclick="editBurger(${Number(burger.id)})">تعديل</button>
+                        <button type="button" class="btn-icon delete" onclick="deleteBurger(${Number(burger.id)})">حذف</button>
+                    </div></td>
+                </tr>`).join("");
+        }
+
+        async function loadBurgers() {
+            try {
+                const response = await fetch(`${burgerApi}/`, { headers: { Accept: "application/json" } });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+                if (!Array.isArray(data)) throw new Error("استجابة البرغر من الـ API غير صحيحة.");
+                burgers = data;
+                renderBurgers();
+            } catch (error) {
+                showPageError(error.message || "تعذر تحميل البرغر من الـ API.");
+            }
+        }
+
+        async function saveBurger(event, isEdit) {
+            event.preventDefault();
+            const form = event.currentTarget;
+            if (!form.reportValidity()) return;
+
+            const id = isEdit ? document.getElementById("editBurgerId").value : "";
+            const prefix = isEdit ? "edit" : "add";
+            const burger = {
+                burger_name: document.getElementById(`${prefix}BurgerName`).value.trim(),
+                burger_meal_price: document.getElementById(`${prefix}BurgerMealPrice`).value,
+                burger_sandwich_price: document.getElementById(`${prefix}BurgerSandwichPrice`).value
+            };
+            const submitButton = document.getElementById(isEdit ? "editBurgerSubmit" : "addBurgerSubmit");
+            submitButton.disabled = true;
+
+            try {
+                const response = await fetch(isEdit ? `${burgerApi}/${encodeURIComponent(id)}` : `${burgerApi}/`, {
+                    method: isEdit ? "PUT" : "POST",
+                    headers: { "Content-Type": "application/json", Accept: "application/json" },
+                    body: JSON.stringify(burger)
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || data.message || `HTTP ${response.status}`);
+
+                bootstrap.Modal.getInstance(document.getElementById(isEdit ? "editBurgerModal" : "addBurgerModal")).hide();
+                form.reset();
+                await Swal.fire({
+                    title: isEdit ? "تم التعديل" : "تمت الإضافة",
+                    text: isEdit ? "تم تحديث بيانات البرغر." : "تمت إضافة البرغر بنجاح.",
+                    icon: "success",
+                    confirmButtonText: "حسنًا"
+                });
+                await loadBurgers();
+            } catch (error) {
+                Swal.fire({ title: "تعذر الحفظ", text: error.message, icon: "error" });
+            } finally {
+                submitButton.disabled = false;
+            }
+        }
+
+        window.editBurger = async function (id) {
+            try {
+                const response = await fetch(`${burgerApi}/${encodeURIComponent(id)}`, { headers: { Accept: "application/json" } });
+                const burger = await response.json();
+                if (!response.ok) throw new Error(burger.error || `HTTP ${response.status}`);
+
+                document.getElementById("editBurgerId").value = burger.id;
+                document.getElementById("editBurgerName").value = burger.burger_name;
+                document.getElementById("editBurgerMealPrice").value = burger.burger_meal_price;
+                document.getElementById("editBurgerSandwichPrice").value = burger.burger_sandwich_price;
+                bootstrap.Modal.getOrCreateInstance(document.getElementById("editBurgerModal")).show();
+            } catch (error) {
+                Swal.fire({ title: "تعذر تحميل البرغر", text: error.message, icon: "error" });
+            }
+        };
+
+        window.deleteBurger = async function (id) {
+            const burger = burgers.find(item => Number(item.id) === Number(id));
+            const confirmation = await Swal.fire({
+                title: "تأكيد الحذف",
+                text: `هل تريد حذف ${burger?.burger_name || "هذا البرغر"}؟`,
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "نعم، احذف",
+                cancelButtonText: "إلغاء"
+            });
+            if (!confirmation.isConfirmed) return;
+
+            try {
+                const response = await fetch(`${burgerApi}/${encodeURIComponent(id)}`, {
+                    method: "DELETE",
+                    headers: { Accept: "application/json" }
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || data.message || `HTTP ${response.status}`);
+                await Swal.fire({ title: "تم الحذف", text: "تم حذف البرغر بنجاح.", icon: "success" });
+                await loadBurgers();
+            } catch (error) {
+                Swal.fire({ title: "تعذر الحذف", text: error.message, icon: "error" });
+            }
+        };
+
+        document.getElementById("addBurgerForm").addEventListener("submit", event => saveBurger(event, false));
+        document.getElementById("editBurgerForm").addEventListener("submit", event => saveBurger(event, true));
+        document.getElementById("searchInput").addEventListener("input", renderBurgers);
+        document.getElementById("sidebarToggle").addEventListener("click", () => {
+            document.getElementById("sidebar").classList.toggle("is-open");
+        });
+        loadBurgers();
+    </script>
+</body>
+</html>

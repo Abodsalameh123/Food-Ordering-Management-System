@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>السناكات | I Burger App</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="assets/app.css" rel="stylesheet">
+</head>
+
+<body data-page="snacks">
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" href="users.html"><span class="brand-mark">IB</span><span>I Burger App<small>لوحة
+                    الإدارة</small></span></a>
+        <div class="nav-caption">القائمة الرئيسية</div>
+        <nav class="side-nav" aria-label="القائمة الرئيسية">
+            <a href="users.html" data-nav="users"><i class="bi bi-people"></i> المستخدمون</a>
+            <a href="snacks.html" class="active" data-nav="snacks"><i class="bi bi-egg-fried"></i> السناكات</a>
+            <a href="burger.html" data-nav="burger"><i class="bi bi-burger"></i> البرغر</a>
+            <a href="orders.html" data-nav="orders"><i class="bi bi-receipt"></i> الطلبات</a>
+            <a href="locations.html" data-nav="locations"><i class="bi bi-geo-alt"></i> المواقع</a>
+        </nav>
+        <div class="sidebar-note"><i class="bi bi-shield-check"></i><span>لوحة إدارة I Burger</span></div>
+    </aside>
+
+    <main class="main-content">
+        <header class="page-header">
+            <button class="menu-toggle" id="sidebarToggle" type="button" aria-label="فتح القائمة"><i
+                    class="bi bi-list"></i></button>
+            <div><span class="eyebrow">إدارة القائمة</span>
+                <h1>السناكات</h1>
+                <p>إدارة أسماء السناكات وأسعار الوجبة والسندويشة.</p>
+            </div>
+            <button class="btn btn-orange" type="button" data-bs-toggle="modal" data-bs-target="#addSnackModal">
+                <i class="bi bi-plus-lg"></i> إضافة سناك
+            </button>
+        </header>
+        <section class="summary-card">
+            <div class="summary-icon"><i class="bi bi-egg-fried"></i></div>
+            <div><span>إجمالي السناكات</span><strong id="recordCount">0</strong></div>
+            <span class="summary-hint">الأسعار بالدينار الأردني (JD)</span>
+        </section>
+        <section class="content-card">
+            <div class="table-toolbar">
+                <div>
+                    <h2>قائمة السناكات</h2>
+                    <p>الأسعار المعروضة بالدينار الأردني.</p>
+                </div><label class="search-box"><i class="bi bi-search"></i><input id="searchInput" type="search"
+                        placeholder="ابحث عن سناك..." aria-label="البحث"></label>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead id="tableHeader"></thead>
+                    <tbody id="tableBody">
+
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <div class="modal fade" id="addSnackModal" tabindex="-1"
+     aria-labelledby="addSnackModalLabel" aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content snack-modal">
+
+            <div class="modal-header border-0">
+                <div>
+                    <span class="snack-subtitle">MENU MANAGEMENT</span>
+                    <h5 class="modal-title fw-bold mt-1" id="addSnackModalLabel">
+                        <i class="bi bi-egg-fried text-orange"></i>
+                        إضافة سناك جديد
+                    </h5>
+                    <p class="text-secondary small mb-0 mt-1">
+                        أضف بيانات السناك وأسعاره إلى القائمة
+                    </p>
+                </div>
+
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body pt-2">
+
+                <form id="addSnackForm">
+
+                    <div class="mb-4">
+                        <label for="snack_name" class="form-label">
+                            اسم السناك
+                        </label>
+
+                        <div class="input-group snack-input">
+                            <span class="input-group-text">
+                                <i class="bi bi-cup-hot"></i>
+                            </span>
+
+                            <input type="text" class="form-control"
+                                   id="snack_name" name="snack_name"
+                                   placeholder="مثلاً: Crispy Chicken"
+                                   required>
+                        </div>
+                    </div>
+
+                    <div class="price-section mb-3">
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <i class="bi bi-cash-stack text-orange"></i>
+                            <span class="fw-bold">أسعار السناك</span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="snack_meal_price" class="form-label">
+                                سعر الوجبة
+                            </label>
+
+                            <div class="input-group snack-input">
+                                <input type="number" step="0.01" min="0"
+                                       class="form-control"
+                                       id="snack_meal_price"
+                                       name="snack_meal_price"
+                                       placeholder="0.00" required>
+
+                                <span class="input-group-text">JOD</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="snack_sandwich_price" class="form-label">
+                                سعر الساندويشة
+                            </label>
+
+                            <div class="input-group snack-input">
+                                <input type="number" step="0.01" min="0"
+                                       class="form-control"
+                                       id="snack_sandwich_price"
+                                       name="snack_sandwich_price"
+                                       placeholder="0.00" required>
+
+                                <span class="input-group-text">JOD</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-orange flex-grow-1">
+                            <i class="bi bi-check2-circle me-1"></i>
+                            حفظ السناك
+                        </button>
+
+                        <button type="button" class="btn btn-light"
+                                data-bs-dismiss="modal">
+                            إلغاء
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editSnackModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content snack-modal">
+
+            <div class="modal-header border-0">
+                <div>
+                    <span class="snack-subtitle">MENU MANAGEMENT</span>
+                    <h5 class="modal-title fw-bold mt-1">
+                        <i class="bi bi-pencil-square text-orange"></i>
+                        تعديل بيانات السناك
+                    </h5>
+                    <p class="text-secondary small mb-0 mt-1">
+                        قم بتحديث بيانات وأسعار السناك
+                    </p>
+                </div>
+
+                <button type="button" class="btn-close"
+                    data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <form id="editSnackForm">
+
+                    <input type="hidden" id="editSnackId">
+
+                    <div class="mb-4">
+                        <label class="form-label">اسم السناك</label>
+                        <input type="text" class="form-control"
+                            id="editSnackName"
+                            placeholder="Snack name" required>
+                    </div>
+
+                    <div class="price-section">
+
+                        <div class="fw-bold mb-3">
+                            <i class="bi bi-cash-stack text-orange"></i>
+                            أسعار السناك
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">سعر الوجبة</label>
+                            <input type="number" step="0.01" min="0"
+                                class="form-control"
+                                id="editSnackMealPrice" required>
+                        </div>
+
+                        <div>
+                            <label class="form-label">سعر الساندويشة</label>
+                            <input type="number" step="0.01" min="0"
+                                class="form-control"
+                                id="editSnackSandwichPrice" required>
+                        </div>
+
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-orange flex-grow-1">
+                            <i class="bi bi-check-circle me-1"></i>
+                            حفظ التعديلات
+                        </button>
+
+                        <button type="button" class="btn btn-light"
+                            data-bs-dismiss="modal">
+                            إلغاء
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+    </main>
+    <div id="toastContainer" class="toast-container position-fixed bottom-0 start-0 p-3"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+      <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>   
+     $(document).ready(function () {
+            $.ajax({
+                url: "http://localhost:8000/snaks/",
+                type: "GET",
+                dataType: "json",
+                success: function (snaks) {
+                    let rows = "";
+                    snaks.forEach(function (snaks) {
+                        rows += `
+                            <tr>
+                                <td>${snaks.id}</td>
+                                <td>${snaks.snack_name}</td>
+                                <td>${snaks.snack_meal_price}</td>
+                                <td>${snaks.snack_sandwich_price}</td>
+                                <td>
+                                    <button class="btn text-white" style="background-color: #D97706;" onclick="editSnack(${snaks.id})">Edit</button>
+                                    <button class="btn text-white" style="background-color: #292524;" onclick="deletesnaks(${snaks.id})">Delete</button>
+                                </td>
+                            </tr>`;
+                    });
+                    $("#tableBody").html(rows);
+                    $("#recordCount").text(snaks.length);
+                },
+                error: function (xhr) {
+                    console.log(xhr.responseText);
+                    alert("Failed to load snacks");
+                }
+            });
+
+            $("#addSnackForm").on("submit", function (event) {
+                event.preventDefault();
+                addsnaks();
+            });
+
+            $("#editSnackForm").on("submit", function (event) {
+                event.preventDefault();
+                update();
+            });
+
+            $("#searchInput").on("input", function () {
+                const query = $(this).val().toLowerCase();
+                $("#tableBody tr").each(function () {
+                    $(this).toggle($(this).text().toLowerCase().includes(query));
+                });
+            });
+
+            $("#sidebarToggle").on("click", function () {
+                $("#sidebar").toggleClass("is-open");
+            });
+        });
+        function addsnaks() {
+
+    const form = document.getElementById('addSnackForm');
+    if (!form.reportValidity()) return;
+
+    let snaks = {
+        snack_name: $("#snack_name").val(),
+        snack_meal_price: $("#snack_meal_price").val(),
+        snack_sandwich_price: $("#snack_sandwich_price").val()
+    };
+
+    $.ajax({
+
+        url: "http://localhost:8000/snaks/",
+        type: "POST",
+        contentType: "application/json",
+        data: JSON.stringify(snaks),
+
+        success: function (response) {
+
+            bootstrap.Modal.getInstance(
+                document.getElementById('addSnackModal')
+            ).hide();
+            form.reset();
+
+            Swal.fire({
+                title: "Added Successfully!",
+                text: "New snack has been added.",
+                icon: "success",
+                confirmButtonText: "OK"
+            }).then(() => {
+                location.reload();
+            });
+
+        },
+
+        error: function (xhr) {
+  
+
+            Swal.fire({
+                title: "Error!",
+                text: xhr.responseJSON?.error || "Failed to add snack.",
+                icon: "error"
+            });
+        }
+
+    });
+}
+
+window.editSnack = function(id) {
+
+    $.ajax({
+        url: `http://localhost:8000/snaks/${id}`,
+        type: "GET",
+        dataType: "json",
+
+        success: function(snack) {
+
+            $("#editSnackId").val(snack.id);
+            $("#editSnackName").val(snack.snack_name);
+            $("#editSnackMealPrice").val(snack.snack_meal_price);
+            $("#editSnackSandwichPrice").val(snack.snack_sandwich_price);
+
+            const modal = new bootstrap.Modal(
+                document.getElementById("editSnackModal")
+            );
+
+            modal.show();
+        },
+
+        error: function(xhr) {
+            console.log(xhr.responseText);
+        }
+    });
+
+};
+function update(){
+    
+const form = document.getElementById('editSnackForm');
+if (!form.reportValidity()) return;
+
+const id=$("#editSnackId").val();
+    let snaks = {
+        snack_name: $("#editSnackName").val(),
+        snack_meal_price: $("#editSnackMealPrice").val(),
+        snack_sandwich_price: $("#editSnackSandwichPrice").val()
+    };
+
+    $.ajax({
+
+        url: `http://localhost:8000/snaks/${id}`,
+        type: "PUT",
+        contentType: "application/json",
+        data: JSON.stringify(snaks),
+
+        success: function (response) {
+
+            bootstrap.Modal.getInstance(
+                document.getElementById('editSnackModal')
+            ).hide();
+            form.reset();
+
+            Swal.fire({
+                title: "Edit Successfully!",
+                text: "Snack updated successfully.",
+                icon: "success",
+                confirmButtonText: "OK"
+            }).then(() => {
+                location.reload();
+            });
+
+        },
+
+        error: function (xhr) {
+  
+
+            Swal.fire({
+                title: "Error!",
+                text: xhr.responseJSON?.error || "Failed to update snack.",
+                icon: "error"
+            });
+        }
+
+    });
+}
+window.deletesnaks = function(id) {
+
+    Swal.fire({
+        title: "Are you sure?",
+        text: "You won't be able to recover this user!",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Yes, delete it!"
+    }).then((result) => {
+
+        if (result.isConfirmed) {
+
+            $.ajax({
+                url: `http://localhost:8000/snaks/${id}`,
+                type: "DELETE",
+
+                success: function(response) {
+
+                    Swal.fire({
+                        title: "Deleted!",
+                        text: "snaks deleted successfully.",
+                        icon: "success"
+                    }).then(() => {
+                        location.reload();
+                    });
+
+                },
+
+                error: function(xhr) {
+                    console.log(xhr.responseText);
+                    Swal.fire({
+                        title: "Cannot Delete snaks",
+                        text: xhr.responseJSON?.error || "The snaks could not be deleted.",
+                        icon: "error"
+                    });
+                }
+            });
+
+        }
+    });
+};
+        </script>
+
+</body>
+
+</html>

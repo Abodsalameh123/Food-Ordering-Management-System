@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>المستخدمون | I Burger App</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="assets/app.css" rel="stylesheet">
+</head>
+
+<body data-page="users">
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" href="users.html"><span class="brand-mark">IB</span><span>I Burger App<small>لوحة
+                    الإدارة</small></span></a>
+        <div class="nav-caption">القائمة الرئيسية</div>
+        <nav class="side-nav" aria-label="القائمة الرئيسية">
+            <a href="users.html" data-nav="users"><i class="bi bi-people"></i> المستخدمون</a>
+            <a href="snacks.html" data-nav="snacks"><i class="bi bi-egg-fried"></i> السناكات</a>
+            <a href="burger.html" data-nav="burger"><i class="bi bi-burger"></i> البرغر</a>
+            <a href="orders.html" data-nav="orders"><i class="bi bi-receipt"></i> الطلبات</a>
+            <a href="locations.html" data-nav="locations"><i class="bi bi-geo-alt"></i> المواقع</a>
+        </nav>
+        
+        <div class="sidebar-note"><i class="bi bi-shield-check"></i><span>لوحة إدارة I Burger</span></div>
+    </aside>
+
+    <main class="main-content">
+        <div class="input-group">
+    <input type="text"
+           id="pageSearch"
+           class="form-control"
+           placeholder="Search pages...">
+
+    <button class="btn btn-warning" onclick="searchPage()">
+        <i class="bi bi-search"></i>
+    </button>
+</div>
+        <header class="page-header">
+            
+            <button class="menu-toggle" id="sidebarToggle" type="button" aria-label="فتح القائمة"><i
+                    class="bi bi-list"></i></button>
+            <div><span class="eyebrow">إدارة المتجر</span>
+                <h1>المستخدمون</h1>
+                <p>إدارة بيانات المستخدمين المسجلين.</p>
+            </div>
+            <li class="nav-item dropdown">
+
+    <button class="btn position-relative border-0"
+            id="notificationDropdown"
+            data-bs-toggle="dropdown">
+
+        <i class="bi bi-bell fs-4"></i>
+
+        <span id="notificationCount"
+              class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+            0
+        </span>
+
+    </button>
+
+    <ul class="dropdown-menu dropdown-menu-end shadow"
+        style="width: 320px;">
+
+        <li class="dropdown-header fw-bold">
+            Notifications
+        </li>
+
+        <li><hr class="dropdown-divider"></li>
+
+        <div id="notificationList">
+        </div>
+
+    </ul>
+
+</li>
+            <!-- Button -->
+            <button class="btn btn-success" onclick="openAddUserModal()">
+    Add User
+</button>
+        </header>
+        <section class="summary-card">
+            <div class="summary-icon"><i class="bi bi-people"></i></div>
+        </section>
+        <section class="content-card">
+            <div class="table-toolbar">
+                <div>
+                    <h2>قائمة المستخدمين</h2>
+                    <p>يمكنك البحث أو تعديل وحذف أي سجل.</p>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead id="tableHeader"></thead>
+                    <tbody id="usersTable"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Modal -->
+
+<!-- Add User Modal -->
+<div class="modal fade" id="addUserModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Add New User</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <div class="mb-3">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" id="addFullName" class="form-control" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" id="addEmail" class="form-control" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Username</label>
+                    <input type="text" id="addUsername" class="form-control" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Phone Number</label>
+                    <input type="text" id="addPhone" class="form-control" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Location</label>
+                    <input type="text" id="addLocation" class="form-control" required>
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">
+                    Close
+                </button>
+
+                <button class="btn btn-success" onclick="addUser()">
+                    Save User
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+        <div class="modal fade" id="editUserModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Edit User</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" id="editUserId">
+                        <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="Full_name">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Username</label>
+                            <input type="text" class="form-control" id="Username">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Phone Number</label>
+                            <input type="text" class="form-control" id="phone">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Location</label>
+                            <input type="text" class="form-control" id="locaion">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button class="btn btn-warning" onclick="updateUser()">Update</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <div id="toastContainer" class="toast-container position-fixed bottom-0 start-0 p-3"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="assets/app.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+   <script>
+    function searchPage() {
+
+    const search = $("#pageSearch").val().trim().toLowerCase();
+
+    const pages = [
+        {
+            name: "users",
+            keywords: ["users", "user", "المستخدمون", "مستخدمين"],
+            url: "users.html"
+        },
+        {
+            name: "snacks",
+            keywords: ["snacks", "snack", "السناكات", "سناكات"],
+            url: "snacks.html"
+        },
+        {
+            name: "burger",
+            keywords: ["burger", "برغر", "البرغر"],
+            url: "burger.html"
+        },
+        {
+            name: "orders",
+            keywords: ["orders", "order", "الطلبات", "طلب"],
+            url: "orders.html"
+        },
+        {
+            name: "locations",
+            keywords: ["locations", "location", "المواقع", "مواقع"],
+            url: "locations.html"
+        }
+    ];
+
+    const page = pages.find(p =>
+        p.keywords.some(keyword => keyword.includes(search) || search.includes(keyword))
+    );
+
+    if (page) {
+        window.location.href = page.url;
+    } else {
+        Swal.fire({
+            icon: "warning",
+            title: "Page Not Found",
+            text: "No matching page found"
+        });
+    }
+}
+   </script>
+   <script>
+   function getNotifications() {
+
+    $.ajax({
+        url: "http://localhost:8000/Notifaction",
+        type: "GET",
+
+        success: function (response) {
+
+            const notifications = response;
+
+            // حساب غير المقروء
+            const unreadCount = notifications.filter(
+                notification => notification.is_read == 0
+            ).length;
+
+            if (unreadCount > 0) {
+                $("#notificationCount").text(unreadCount).show();
+            } else {
+                $("#notificationCount").hide();
+            }
+
+            // عرض الإشعارات
+            let html = "";
+
+            if (notifications.length === 0) {
+
+                html = `
+                    <li class="text-center text-muted p-3">
+                        No notifications
+                    </li>
+                `;
+
+            } else {
+
+                notifications.forEach(notification => {
+html += `
+    <li>
+        <a class="dropdown-item d-flex align-items-center gap-2 py-2"
+           href="orders.html?id=${notification.order_id}" onclick="markAsRead(${notification.id})">
+
+            <i class="bi bi-bell text-warning fs-5"></i>
+
+            <div>
+                <div class="fw-bold">
+                    ${notification.title}
+                </div>
+
+                <small class="text-muted">
+                    Order #${notification.order_id}
+                </small>
+            </div>
+
+        </a>
+    </li>
+`;
+                });
+            }
+
+            $("#notificationList").html(html);
+
+        },
+
+        error: function (xhr) {
+            console.log(xhr.responseText);
+        }
+    });
+}
+
+getNotifications();
+function markAsRead(id) {
+
+    $.ajax({
+        url: `http://localhost:8000/Notifaction/${id}`,
+        type: "PUT",
+
+        success: function (response) {
+            console.log("Notification marked as read");
+        },
+
+        error: function (xhr) {
+            console.log(xhr.responseText);
+        }
+    });
+}
+        $(document).ready(function () {
+            $.ajax({
+                url: "http://localhost:8000/person/",
+                type: "GET",
+                dataType: "json",
+                success: function (users) {
+                    let rows = "";
+                    users.forEach(function (user) {
+                        rows += `
+                            <tr>
+                                <td>${user.id}</td>
+                                <td>${user.full_name}</td>
+                                <td>${user.email}</td>
+                                <td>${user.username}</td>
+                                <td>${user.phone_number}</td>
+                                <td>${user.location}</td>
+                                <td>
+                                    <button class="btn text-white" style="background-color: #D97706;" onclick="editUser(${user.id})">Edit</button>
+                                    <button class="btn text-white" style="background-color: #292524;" onclick="deleteUser(${user.id})">Delete</button>
+                                </td>
+                            </tr>`;
+                    });
+                    $("#usersTable").html(rows);
+                },
+                error: function (xhr) {
+                    console.log(xhr.responseText);
+                    alert("Failed to load users");
+                }
+            });
+        });
+
+        function editUser(id) {
+            $.ajax({
+                url: `http://localhost:8000/person/${id}`,
+                type: "GET",
+                dataType: "json",
+                success: function (user) {
+                    $("#Username").val(user.username);
+                    $("#locaion").val(user.location);
+                    $("#phone").val(user.phone_number);
+                    $("#editUserId").val(id);
+                    $("#Full_name").val(user.full_name);
+                    $("#email").val(user.email);
+                    new bootstrap.Modal(document.getElementById('editUserModal')).show();
+                }
+            });
+        }
+
+        function updateUser() {
+            const id = $("#editUserId").val();
+            const user = {
+                full_name: $("#Full_name").val(),
+                email: $("#email").val(),
+                username: $("#Username").val(),
+                phone_number: $("#phone").val(),
+                location: $("#locaion").val()
+            };
+
+            $.ajax({
+                url: `http://localhost:8000/person/${id}`,
+                type: "PUT",
+                contentType: "application/json",
+                data: JSON.stringify(user),
+                success: function () {
+                    bootstrap.Modal.getInstance(document.getElementById('editUserModal')).hide();
+                    Swal.fire({
+                        title: "Updated Successfully!",
+                        text: "User has been updated successfully.",
+                        icon: "success",
+                        confirmButtonText: "OK"
+                    }).then(() => location.reload());
+                },
+                error: function (xhr) {
+                    console.log(xhr.responseText);
+                    bootstrap.Modal.getInstance(document.getElementById('editUserModal')).hide();
+                    Swal.fire({
+                      title: "Update Failed!",
+text: "Something went wrong while updating the user.",
+icon: "error",
+confirmButtonText: "Try Again"
+                    }).then(() => location.reload());
+                }
+            });
+        }
+        function openAddUserModal() {
+
+    $("#Full_name").val("");
+    $("#email").val("");
+    $("#Username").val("");
+    $("#phone").val("");
+    $("#locaion").val("");
+
+    let modal = new bootstrap.Modal(
+        document.getElementById('addUserModal')
+    );
+
+    modal.show();
+}
+
+
+function addUser() {
+
+    let user = {
+        full_name: $("#addFullName").val(),
+        email: $("#addEmail").val(),
+        username: $("#addUsername").val(),
+        phone_number: $("#addPhone").val(),
+        location: $("#addLocation").val()
+    };
+
+    $.ajax({
+
+        url: "http://localhost:8000/person/",
+        type: "POST",
+        contentType: "application/json",
+        data: JSON.stringify(user),
+
+        success: function (response) {
+
+            bootstrap.Modal.getInstance(
+                document.getElementById('addUserModal')
+            ).hide();
+
+            Swal.fire({
+                title: "Added Successfully!",
+                text: "New user has been added.",
+                icon: "success",
+                confirmButtonText: "OK"
+            }).then(() => {
+                location.reload();
+            });
+
+        },
+
+        error: function (xhr) {
+            console.log(xhr.responseText);
+
+            Swal.fire({
+                title: "Error!",
+                text: xhr.responseJSON?.error || "Failed to add user.",
+                icon: "error"
+            });
+        }
+
+    });
+}
+
+window.deleteUser = function(id) {
+
+    Swal.fire({
+        title: "Are you sure?",
+        text: "You won't be able to recover this user!",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Yes, delete it!"
+    }).then((result) => {
+
+        if (result.isConfirmed) {
+
+            $.ajax({
+                url: `http://localhost:8000/person/${id}`,
+                type: "DELETE",
+
+                success: function(response) {
+
+                    Swal.fire({
+                        title: "Deleted!",
+                        text: "User deleted successfully.",
+                        icon: "success"
+                    }).then(() => {
+                        location.reload();
+                    });
+
+                },
+
+                error: function(xhr) {
+                    console.log(xhr.responseText);
+                    Swal.fire({
+                        title: "Cannot Delete User",
+                        text: xhr.responseJSON?.error || "The user could not be deleted.",
+                        icon: "error"
+                    });
+                }
+            });
+
+        }
+    });
+};
+    </script>
+</body>
+</html>

@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>الطلبات | I Burger App</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="assets/app.css" rel="stylesheet">
+</head>
+
+<body data-page="orders">
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" href="users.html"><span class="brand-mark">IB</span><span>I Burger App<small>لوحة
+                    الإدارة</small></span></a>
+        <div class="nav-caption">القائمة الرئيسية</div>
+        <nav class="side-nav" aria-label="القائمة الرئيسية">
+              <a href="users.html"><i class="bi bi-people"></i> users</a>
+            <a href="snacks.html"><i class="bi bi-egg-fried"></i> snakes</a>
+            <a href="burger.html"><i class="bi bi-burger"></i> burger</a>
+            <a href="orders.html"><i class="bi bi-receipt"></i> orders</a>
+            <a href="locations.html" class="active"><i class="bi bi-geo-alt"></i> locations</a>
+        </nav>
+        
+        <div class="sidebar-note"><i class="bi bi-shield-check"></i><span>لوحة إدارة I Burger</span></div>
+    </aside>
+
+    <main class="main-content">
+        <header class="page-header">
+            <button class="menu-toggle" id="sidebarToggle" type="button" aria-label="فتح القائمة"><i
+                    class="bi bi-list"></i></button>
+            <div><span class="eyebrow">إدارة المبيعات</span>
+                <h1>الطلبات</h1>
+                <p>تابع الطلبات واحسب الإجمالي تلقائيًا حسب الصنف والكمية.</p>
+            </div>
+       <button class="btn text-white" style="background-color: #D97706;"
+        data-bs-toggle="modal" data-bs-target="#addOrderModal">
+    <i class="bi bi-plus-lg"></i> Add Order
+</button>
+        </header>
+        <section class="summary-card">
+            <div class="summary-icon"><i class="bi bi-receipt"></i></div>
+            <div><span>إجمالي الطلبات</span><strong id="recordCount">0</strong></div>
+            <span class="summary-hint">يمكن تعديل السعر يدويًا قبل الحفظ</span>
+        </section>
+        <section class="content-card">
+            <div class="table-toolbar">
+                
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead id="tableHeader">
+                          <td>الاسم</td>
+                                <td>رقم العميل</td>
+                                <td>موقع العميل</td>
+                                <td>اسم الطلب</td>
+                                <td>نوع الطلب</td>
+                                <td>السعرالنهائي</td>
+                                <td>الكمية</td>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+<div class="modal fade" id="editOrderModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Order</h5>
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <form id="editOrderForm">
+
+                    <input type="hidden" id="editOrderId">
+
+                    <div class="mb-3">
+                        <label class="form-label">Customer Name</label>
+                        <input type="text" class="form-control"
+                               id="editCustomerName" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Phone Number</label>
+                        <input type="text" class="form-control"
+                               id="editCustomerPhone" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Location</label>
+                        <input type="text" class="form-control"
+                               id="editCustomerLocation" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Order Name</label>
+                        <input type="text" class="form-control"
+                               id="editOrderName" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Order Type</label>
+                        <select class="form-select" id="editOrderType">
+                            <option value="Meal">Meal</option>
+                            <option value="Sandwich">Sandwich</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Quantity</label>
+                        <input type="number" class="form-control"
+                               id="editQuantity" min="1" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Total Price</label>
+                        <input type="number" class="form-control"
+                               id="editTotalPrice" readonly>
+                    </div>
+                     <div class="mb-3">
+                        <label class="form-label">unit Price</label>
+                        <input type="number" class="form-control"
+                               id="editunitPrice" readonly>
+                    </div>
+
+                </form>
+
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                    Cancel
+                </button>
+
+                <button type="submit" form="editOrderForm"
+                        class="btn btn-warning" onclick="update()">
+                    Update Order
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<!-- Add Order Modal -->
+<div class="modal fade" id="addOrderModal" tabindex="-1"
+     aria-labelledby="addOrderModalLabel" aria-hidden="true">
+
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow">
+
+            <!-- Header -->
+            <div class="modal-header border-0 px-4 pt-4">
+                <div>
+                    <h5 class="modal-title fw-bold" id="addOrderModalLabel">
+                        <i class="bi bi-cart-plus me-2" style="color: #D97706;"></i>
+                        Add New Order
+                    </h5>
+                    <p class="text-muted small mb-0">
+                        Enter customer information and select the order details.
+                    </p>
+                </div>
+
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal"></button>
+            </div>
+
+            <!-- Body -->
+            <div class="modal-body p-4">
+
+                <form id="addOrderForm">
+
+                    <div class="row g-3">
+
+                        <!-- Customer Information -->
+                        <div class="col-12">
+                            <h6 class="fw-bold text-secondary">
+                                <i class="bi bi-person me-1"></i>
+                                Customer Information
+                            </h6>
+                        </div>
+
+                        <!-- Customer Name -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                Customer Name
+                            </label>
+                            <input type="text" class="form-control"
+                                   id="customerName"
+                                   placeholder="Enter customer name" required>
+                        </div>
+
+                        <!-- Phone -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                Phone Number
+                            </label>
+                            <input type="tel" class="form-control"
+                                   id="customerPhone"
+                                   placeholder="Enter phone number" required>
+                        </div>
+
+                        <!-- Location -->
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">
+                                Customer Location
+                            </label>
+                            <input type="text" class="form-control"
+                                   id="customerLocation"
+                                   placeholder="Enter customer location" required>
+                        </div>
+
+                        <div class="col-12">
+                            <hr>
+                            <h6 class="fw-bold text-secondary">
+                                <i class="bi bi-bag me-1"></i>
+                                Order Information
+                            </h6>
+                        </div>
+
+                        <!-- Product Category -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                1. Product Category
+                            </label>
+                            <select class="form-select" id="orderType" required>
+                                <option value="">Choose Category</option>
+                                <option value="burgers">Burger</option>
+                                <option value="snaks">Snack</option>
+                            </select>
+                        </div>
+
+                        <!-- Product Name -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                2. Product Name
+                            </label>
+                            <select class="form-select" id="ordername"
+                                    required >
+                                <option value="">Choose Product</option>
+                            </select>
+                        </div>
+
+                        <!-- Order Size -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                3. Order Size
+                            </label>
+                            <select class="form-select" id="type_size" required>
+                                <option value="">Choose Size</option>
+                                <option value="Meal">Meal</option>
+                                <option value="Sandwich">Sandwich</option>
+                            </select>
+                        </div>
+
+                        <!-- Quantity -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                4. Quantity
+                            </label>
+                            <input type="number" class="form-control"
+                                   id="quantity" min="1" value="1" required>
+                        </div>
+
+                        <div class="col-12">
+                            <hr>
+                            <h6 class="fw-bold text-secondary">
+                                <i class="bi bi-calculator me-1"></i>
+                                Price Summary
+                            </h6>
+                        </div>
+
+                        <!-- Unit Price -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                Unit Price (JD)
+                            </label>
+                            <input type="number" class="form-control"
+                                   id="unitPrice" min="0" step="0.01"
+                                   placeholder="Automatically calculated"
+                                   readonly>
+                        </div>
+
+                        <!-- Final Price -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                Final Price (JD)
+                            </label>
+                            <input type="number" class="form-control"
+                                   id="finalPrice" min="0" step="0.01"
+                                   placeholder="Automatically calculated"
+                                   readonly>
+                        </div>
+
+                    </div>
+                </form>
+            </div>
+
+            <!-- Footer -->
+            <div class="modal-footer border-0 px-4 pb-4">
+
+                <button type="button" class="btn btn-light"
+                        data-bs-dismiss="modal">
+                    Cancel
+                </button>
+
+                <button type="submit" form="addOrderForm"
+                        class="btn text-white px-4"
+                        style="background-color: #D97706;">
+                    <i class="bi bi-check-lg me-1"></i>
+                    Add Order
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+
+
+
+</div>
+
+
+    </main>
+    <div id="toastContainer" class="toast-container position-fixed bottom-0 start-0 p-3"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/app.js"></script>
+        <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+
+window.deleteOrder = function(id) {
+
+    Swal.fire({
+        title: "Are you sure?",
+        text: "You won't be able to recover this order!",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Yes, delete it!"
+    }).then((result) => {
+
+        if (result.isConfirmed) {
+
+            $.ajax({
+                url: `http://localhost:8000/orders/${id}`,
+                type: "DELETE",
+
+                success: function(response) {
+                    Swal.fire(
+                        "Deleted!",
+                        "Order has been deleted.",
+                        "success"
+                    );
+
+                   getOrders()
+                 
+                },
+
+                error: function(xhr) {
+                    console.log(xhr.responseText);
+                    Swal.fire(
+                        "Error!",
+                        "Failed to delete order.",
+                        "error"
+                    );
+                }
+            });
+
+        }
+    });
+};
+$(document).ready(function () {
+
+    $("#addOrderForm").on("submit", function (e) {
+
+        e.preventDefault();
+
+        let orderData = {
+
+            user_name: $("#customerName").val().trim(),
+            phone_number: $("#customerPhone").val().trim(),
+            location: $("#customerLocation").val().trim(),
+            order_name: $("#ordername option:selected").text().trim(),
+            order_type: $("#type_size").val(),
+            total_price: Number($("#finalPrice").val()),
+            qte: parseInt($("#quantity").val(), 10)
+
+        };
+
+        console.log("Order Data:", orderData);
+
+        $.ajax({
+
+            url: "http://localhost:8000/orders",
+            type: "POST",
+
+            contentType: "application/json",
+            data: JSON.stringify(orderData),
+
+            success: function (response) {
+
+                console.log("Success:", response);
+
+                Swal.fire({
+                    title: "Success!",
+                    text: "Order added successfully.",
+                    icon: "success"
+                });
+
+                $("#addOrderForm")[0].reset();
+
+                $("#unitPrice").val("");
+                $("#finalPrice").val("");
+                  getOrders();
+
+            },
+
+            error: function (xhr) {
+
+                console.log("Status:", xhr.status);
+                console.log("Response:", xhr.responseText);
+
+                Swal.fire({
+                    title: "Error!",
+                    text: xhr.responseJSON?.error || "Failed to add order.",
+                    icon: "error"
+                });
+
+            }
+
+        });
+
+    });
+
+});
+
+
+        $("#orderType").change(function () {
+
+    let typebs = $(this).val();
+
+    $.ajax({
+        url: `http://localhost:8000/${typebs}`,
+        type: "GET",
+
+        success: function (response) {
+
+            $("#ordername").empty();
+
+            $("#ordername").append(`
+                <option value="">Choose Item</option>
+            `);
+
+            response.forEach(item => {
+
+                if (typebs === "burgers") {
+
+                    $("#ordername").append(`
+                        <option value="${item.id}">
+                            ${item.burger_name}
+                        </option>
+                    `);
+
+                } else {
+
+                    $("#ordername").append(`
+                        <option value="${item.id}">
+                            ${item.snack_name}
+                        </option>
+                    `);
+
+                }
+
+            });
+
+        },
+
+        error: function (xhr) {
+            console.log(xhr.responseText);
+        }
+
+    });
+
+});
+window.editOrder = function(id) {
+
+    $.ajax({
+        url: `http://localhost:8000/orders/${id}`,
+        type: "GET",
+
+        success: function(order) {
+
+            $("#editOrderId").val(order.id);
+            $("#editCustomerName").val(order.user_name);
+            $("#editCustomerPhone").val(order.phone_number);
+            $("#editCustomerLocation").val(order.location);
+            $("#editOrderName").val(order.order_name);
+            $("#editOrderType").val(order.order_type);
+            $("#editQuantity").val(order.qte);
+            $("#editTotalPrice").val(order.total_price);
+             $("#editunitPrice").val(order.total_price)/ $("#editQuantity").val(order.qte);;
+
+            const modal = new bootstrap.Modal(
+                document.getElementById("editOrderModal")
+            );
+
+            modal.show();
+        },
+
+        error: function(xhr) {
+            console.log(xhr.responseText);
+            alert("Failed to load order");
+        }
+    });
+
+};
+$(document).ready(function () {
+
+    $("#ordername, #type_size, #orderType, #quantity").on("change", function () {
+
+        let orderId = $("#ordername").val();
+        let typeSize = $("#type_size").val();
+        let orderType = $("#orderType").val();
+        let quantity = Number($("#quantity").val());
+
+        console.log("Order ID:", orderId);
+        console.log("Type:", typeSize);
+        console.log("Order Type:", orderType);
+
+        if (!orderId || !typeSize || !orderType || quantity < 1) {
+            $("#unitPrice").val("");
+            $("#finalPrice").val("");
+            return;
+        }
+
+        if (orderType === "snaks") {
+
+            $.ajax({
+                url: `http://localhost:8000/snaks/${orderId}`,
+                type: "GET",
+
+                success: function (response) {
+
+                    let price = 0;
+
+                    if (typeSize === "Meal") {
+                        price = Number(response.snack_meal_price);
+                    }
+                    else if (typeSize === "Sandwich") {
+                        price = Number(response.snack_sandwich_price);
+                    }
+
+                    $("#unitPrice").val(price);
+                    $("#finalPrice").val((price * quantity).toFixed(2));
+
+                },
+
+                error: function (xhr) {
+                    console.log(xhr.responseText);
+                }
+            });
+
+        }
+
+        else if (orderType === "burgers") {
+
+            $.ajax({
+                url: `http://localhost:8000/burgers/${orderId}`,
+                type: "GET",
+
+                success: function (response) {
+
+                    let price = 0;
+
+                    if (typeSize === "Meal") {
+                        price = Number(response.burger_meal_price);
+                    }
+                    else if (typeSize === "Sandwich") {
+                        price = Number(response.burger_sandwich_price);
+                    }
+
+                    $("#unitPrice").val(price);
+                    $("#finalPrice").val((price * quantity).toFixed(2));
+
+                },
+
+                error: function (xhr) {
+                    console.log(xhr.responseText);
+                }
+            });
+
+        }
+
+    });
+
+});
+function markAsRead(id) {
+
+    $.ajax({
+        url: `http://localhost:8000/Notifaction/${id}`,
+        type: "PUT",
+
+        success: function (response) {
+            console.log("Notification marked as read");
+        },
+
+        error: function (xhr) {
+            console.log(xhr.responseText);
+        }
+    });
+}
+function getOrders(){
+        $(document).ready(function () {
+            $.ajax({
+                url: "http://localhost:8000/orders/",
+                type: "GET",
+                dataType: "json",
+                success: function (orders) {
+                    let rows = "";
+                    orders.forEach(function (order) {
+                        rows += `
+                            <tr>
+                                <td>${order.user_name}</td>
+                                <td>${order.phone_number}</td>
+                                <td>${order.location}</td>
+                                <td>${order.order_name}</td>
+                                <td>${order.order_type}</td>
+                                <td>${order.total_price}</td>
+                                <td>${order.qte}</td>
+                                <td>
+<button class="btn text-white"
+    style="background-color: #D97706;"
+    onclick="editOrder(${order.id})"
+    data-bs-toggle="modal"
+    data-bs-target="#editOrderModal">
+    Edit
+</button>                                 <button class="btn text-white" style="background-color: #292524;" onclick="deleteOrder(${order.id})">Delete</button>
+                                </td>
+                            </tr>`;
+                    });
+                    $("#tableBody").html(rows);
+                },
+                error: function (xhr) {
+                    console.log(xhr.responseText);
+                    alert("Failed to load users");
+                }
+            });
+        });
+    }
+    getOrders();
+  function update() {
+
+    $("#editOrderForm").on("submit", function (e) {
+
+        e.preventDefault();
+
+        let id = $("#editOrderId").val();
+
+        let orderData = {
+
+            user_name: $("#editCustomerName").val().trim(),
+            phone_number: $("#editCustomerPhone").val().trim(),
+            location: $("#editCustomerLocation").val().trim(),
+            order_name: $("#editOrderName").val().trim(),
+            order_type: $("#editOrderType").val(),
+            total_price: Number($("#editTotalPrice").val()),
+            qte: parseInt($("#editQuantity").val(), 10)
+
+        };
+
+        console.log("Order Data:", orderData);
+
+        $.ajax({
+
+            url: `http://localhost:8000/orders/${id}`,
+            type: "PUT",
+
+            contentType: "application/json",
+            data: JSON.stringify(orderData),
+
+           success: function (response) {
+
+    Swal.fire({
+        title: "Success!",
+        text: "Order updated successfully.",
+        icon: "success"
+    });
+
+    $("#editOrderModal").modal("hide");
+
+    setTimeout(function () {
+        $(".modal-backdrop").remove();
+        $("body").removeClass("modal-open");
+        $("body").css("padding-right", "");
+    }, 300);
+
+    getOrders();
+},
+
+            error: function (xhr) {
+
+                console.log("Status:", xhr.status);
+                console.log("Response:", xhr.responseText);
+
+                Swal.fire({
+                    title: "Error!",
+                    text: xhr.responseJSON?.error || "Failed to update order.",
+                    icon: "error"
+                });
+
+            }
+
+        });
+
+    });
+
+}
+    </script>
+</body>
+
+</html>
